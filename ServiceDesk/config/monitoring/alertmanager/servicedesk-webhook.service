@@ -1,0 +1,14 @@
+[Unit]
+Description=ServiceDesk Alertmanager Webhook Receiver
+After=network.target
+
+[Service]
+Type=simple
+User=uo295465
+WorkingDirectory=/home/uo295465/trabajoIS/ServiceDesk
+ExecStart=/usr/bin/python3 -u /home/uo295465/trabajoIS/ServiceDesk/scripts/notifications/webhook_receiver.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

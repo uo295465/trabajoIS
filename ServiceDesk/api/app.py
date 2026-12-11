@@ -1,15 +1,101 @@
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response
 from psycopg import errors
 from api.db import get_connection
+from prometheus_client import Counter, Gauge, Histogram, generate_latest, CONTENT_TYPE_LATEST
 
 app = Flask(__name__)
+
+HTTP_ERRORS = Counter(
+    "http_errors_total",
+    "Número total de respuestas HTTP con error",
+    ["method", "endpoint", "status"]
+)
+
+APP_STATUS = Gauge(
+    "servicedesk_app_status",
+    "Estado de la aplicación ServiceDesk"
+)
+APP_STATUS.set(1)
+
+
+# Métricas de Prometheus
+HTTP_REQUESTS = Counter(
+    "http_requests_total",
+    "Número total de peticiones HTTP",
+    ["method", "endpoint", "status"]
+)
+
+HTTP_REQUEST_DURATION = Histogram(
+    "http_request_duration_seconds",
+    "Tiempo de respuesta de las peticiones HTTP",
+    ["method", "endpoint"]
+)
+
+
+# Medir las peticiones HTTP
+@app.before_request
+def start_timer():
+    request.start_time = __import__("time").perf_counter()
+
+
+@app.after_request
+def record_metrics(response):
+    # No contabilizar las consultas a /metrics
+    if request.endpoint != "metrics":
+        duration = __import__("time").perf_counter() - request.start_time
+
+        endpoint = request.url_rule.rule if request.url_rule else "unknown"
+
+        HTTP_REQUESTS.labels(
+            method=request.method,
+            endpoint=endpoint,
+            status=response.status_code
+        ).inc()
+
+        if response.status_code >= 400:
+            HTTP_ERRORS.labels(
+                method=request.method,
+                endpoint=endpoint,
+                status=response.status_code
+            ).inc()
+
+        HTTP_REQUEST_DURATION.labels(
+            method=request.method,
+            endpoint=endpoint
+        ).observe(duration)
+
+    return response
+
+
+# Exponer métricas para Prometheus
+@app.route("/metrics", methods=["GET"])
+def metrics():
+    return Response(
+        generate_latest(),
+        mimetype=CONTENT_TYPE_LATEST
+    )
 
 
 # Comprobar que la API está funcionando
 @app.route("/api/health", methods=["GET"])
 def health():
-    return jsonify({"status": "ok"}), 200
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
+                cur.fetchone()
+
+        return jsonify({
+            "status": "ok",
+            "database": "connected"
+        }), 200
+
+    except Exception:
+        return jsonify({
+            "status": "error",
+            "database": "disconnected"
+        }), 503
 
 
 # Obtener todas las incidencias
@@ -195,3 +281,4 @@ def create_comment(incident_id):
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=False)
+
