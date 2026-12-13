@@ -1,0 +1,3 @@
+CREATE USER servicedesk_user WITH PASSWORD 'CAMBIAR_POR_UNA_CONTRASENA_SEGURA';
+
+CREATE DATABASE servicedesk OWNER servicedesk_user;

@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceDesk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>ServiceDesk</h1>
+        <p>Gestión de incidencias</p>
+    </header>
+
+    <main>
+        <section class="panel">
+            <h2>Crear incidencia</h2>
+
+            <form id="incident-form">
+                <label for="title">Título</label>
+                <input id="title" required maxlength="200">
+
+                <label for="description">Descripción</label>
+                <textarea id="description"></textarea>
+
+                <label for="priority">Prioridad</label>
+                <select id="priority">
+                    <option value="low">Baja</option>
+                    <option value="medium" selected>Media</option>
+                    <option value="high">Alta</option>
+                </select>
+
+                <button type="submit">Crear incidencia</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <h2>Incidencias registradas</h2>
+            <button id="refresh-button">Actualizar listado</button>
+            <div id="incident-list"></div>
+        </section>
+
+        <section class="panel" id="detail-panel" hidden>
+            <h2>Detalle de incidencia</h2>
+            <div id="incident-detail"></div>
+
+            <h3>Modificar estado</h3>
+            <select id="new-status">
+                <option value="open">Abierta</option>
+                <option value="in_progress">En progreso</option>
+                <option value="resolved">Resuelta</option>
+                <option value="closed">Cerrada</option>
+            </select>
+            <button id="update-button">Guardar estado</button>
+
+            <h3>Comentarios</h3>
+            <div id="comment-list"></div>
+
+            <form id="comment-form">
+                <label for="comment-user">Usuario</label>
+                <select id="comment-user">
+                    <option value="1">Administrador</option>
+                    <option value="2">Usuario de prueba</option>
+                </select>
+
+                <label for="comment-text">Nuevo comentario</label>
+                <textarea id="comment-text" required></textarea>
+
+                <button type="submit">Añadir comentario</button>
+            </form>
+        </section>
+
+        <p id="message" role="status"></p>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
