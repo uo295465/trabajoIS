@@ -17,7 +17,11 @@ APP_STATUS = Gauge(
     "Estado de la aplicación ServiceDesk"
 )
 APP_STATUS.set(1)
-
+DATABASE_CONNECTED = Gauge(
+    "servicedesk_database_connected",
+    "Estado de la conexión con la base de datos PostgreSQL"
+)
+DATABASE_CONNECTED.set(1)
 
 # Métricas de Prometheus
 HTTP_REQUESTS = Counter(
@@ -71,6 +75,17 @@ def record_metrics(response):
 # Exponer métricas para Prometheus
 @app.route("/metrics", methods=["GET"])
 def metrics():
+    try:
+        with get_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute("SELECT 1")
+                cur.fetchone()
+
+        DATABASE_CONNECTED.set(1)
+
+    except Exception:
+        DATABASE_CONNECTED.set(0)
+
     return Response(
         generate_latest(),
         mimetype=CONTENT_TYPE_LATEST

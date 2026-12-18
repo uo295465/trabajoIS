@@ -1,0 +1,44 @@
+
+groups:
+  - name: servicedesk-alerts
+    rules:
+
+      - alert: ServiceDeskAPIDown
+        expr: up{job="servicedesk-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API de ServiceDesk no disponible"
+          description: "Prometheus no puede recopilar métricas de la API durante más de un minuto."
+
+      - alert: ServiceDeskHighCPU
+        expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 90
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Uso elevado de CPU"
+          description: "El uso de CPU supera el 90 % durante más de tres minutos."
+
+      - alert: ServiceDeskHighDisk
+        expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!="rootfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="rootfs"}) > 85
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disco próximo a llenarse"
+          description: "El espacio ocupado en disco supera el 85 %."
+
+      - alert: ServiceDeskHighHTTPErrorRate
+        expr: |
+          (
+            sum(rate(http_errors_total[5m]))
+            /
+            clamp_min(sum(rate(http_requests_total[5m])), 0.001)
+          ) * 100 > 5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tasa elevada de errores HTTP"
+          description: "Más del 5 % de las peticiones HTTP producen errores."

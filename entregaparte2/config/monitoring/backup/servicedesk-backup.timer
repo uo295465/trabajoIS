@@ -1,0 +1,10 @@
+[Unit]
+Description=Temporizador diario del backup ServiceDesk
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+Unit=servicedesk-backup.service
+
+[Install]
+WantedBy=timers.target
