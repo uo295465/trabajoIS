@@ -42,3 +42,12 @@ groups:
         annotations:
           summary: "Tasa elevada de errores HTTP"
           description: "Más del 5 % de las peticiones HTTP producen errores."
+      
+      - alert: ServiceDeskDatabaseDown
+        expr: servicedesk_database_connected == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Base de datos PostgreSQL no disponible"
+          description: "La API no puede establecer conexión con PostgreSQL durante más de un minuto."

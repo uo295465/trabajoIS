@@ -1,0 +1,18 @@
+[Unit]
+Description=ServiceDesk REST API
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=servicedesk
+Group=servicedesk
+WorkingDirectory=/opt/servicedesk
+Environment=HOME=/opt/servicedesk
+EnvironmentFile=/etc/servicedesk/servicedesk.env
+ExecStart=/opt/servicedesk/venv/bin/gunicorn --workers 1 --bind 127.0.0.1:5000 api.app:app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
